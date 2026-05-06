@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riñas · Atlántico & Barranquilla 2025</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #060a10;
+    --surf:     #0b1120;
+    --card:     #0f1829;
+    --border:   #1a2d4a;
+    --border2:  #22395e;
+    --text:     #b8cce4;
+    --muted:    #5a7498;
+    --white:    #e8f0fc;
+    --atl:      #00c9a7;    /* teal */
+    --bar:      #ff6b2b;    /* orange */
+    --warn:     #f59e0b;
+    --danger:   #ef4444;
+    --blue:     #3b82f6;
+    --pink:     #ec4899;
+    --atl-dim:  rgba(0,201,167,0.12);
+    --bar-dim:  rgba(255,107,43,0.12);
+  }
+
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ── MESH BACKGROUND ── */
+  body::before {
+    content:'';
+    position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image:
+      radial-gradient(ellipse 800px 600px at 10% 20%, rgba(0,201,167,0.04) 0%, transparent 70%),
+      radial-gradient(ellipse 600px 500px at 90% 80%, rgba(255,107,43,0.04) 0%, transparent 70%);
+  }
+
+  .z1 { position:relative; z-index:1; }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(180deg, #070d1a 0%, #0b1120 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0;
+  }
+  .header-inner {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 32px 32px 26px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    position: relative;
+  }
+  /* Decorative corner line */
+  .header-inner::after {
+    content:'';
+    position:absolute; right:32px; top:0; bottom:0; width:1px;
+    background: linear-gradient(180deg, transparent, var(--atl), transparent);
+    opacity:0.3;
+  }
+
+  .source-tag {
+    display:inline-flex; align-items:center; gap:7px;
+    background: rgba(0,201,167,0.08);
+    border: 1px solid rgba(0,201,167,0.25);
+    border-radius: 4px;
+    padding: 4px 12px;
+    margin-bottom: 14px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--atl);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .pulse { width:6px;height:6px;border-radius:50%;background:var(--atl); animation:pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(24px, 3.5vw, 40px);
+    font-weight: 800;
+    color: var(--white);
+    text-transform: uppercase;
+    letter-spacing: -0.5px;
+    line-height: 1.05;
+  }
+  h1 em { color: var(--atl); font-style:normal; }
+  h1 strong { color: var(--bar); }
+  .header-sub {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 12.5px;
+    max-width: 520px;
+  }
+  .header-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .big-total {
+    font-family: 'Syne', sans-serif;
+    font-size: 54px;
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1;
+  }
+  .big-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  /* ── TABS ── */
+  .tab-bar {
+    background: var(--surf);
+    border-bottom: 1px solid var(--border);
+  }
+  .tab-bar-inner {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    padding: 14px 22px;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active[data-tab="atlantico"] { border-color: var(--atl); color: var(--atl); }
+  .tab-btn.active[data-tab="barranquilla"] { border-color: var(--bar); color: var(--bar); }
+
+  /* ── MAIN ── */
+  .main {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 28px 32px 52px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── KPI STRIP ── */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  @media(max-width:900px){ .kpi-strip { grid-template-columns: repeat(2,1fr); } }
+  @media(max-width:500px){ .kpi-strip { grid-template-columns: 1fr; } }
+
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .kpi:hover { transform: translateY(-2px); }
+  .kpi::after {
+    content:'';
+    position:absolute; bottom:0; left:0; right:0; height:2px;
+  }
+  .kpi.a::after { background: linear-gradient(90deg, var(--atl), transparent); }
+  .kpi.b::after { background: linear-gradient(90deg, var(--bar), transparent); }
+  .kpi.c::after { background: linear-gradient(90deg, var(--warn), transparent); }
+  .kpi.d::after { background: linear-gradient(90deg, var(--blue), transparent); }
+  .kpi.e::after { background: linear-gradient(90deg, var(--pink), transparent); }
+
+  .kpi-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .kpi-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1;
+  }
+  .kpi-sub {
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .badge {
+    display:inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-family:'Space Mono',monospace;
+    font-size:10px;
+    font-weight:700;
+    margin-left:6px;
+  }
+  .badge.up { background:rgba(239,68,68,0.15); color:#ef4444; }
+  .badge.down { background:rgba(16,185,129,0.15); color:#10b981; }
+
+  /* ── GRID ── */
+  .g2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+  .g21 { display:grid; grid-template-columns:2fr 1fr; gap:16px; }
+  .g12 { display:grid; grid-template-columns:1fr 2fr; gap:16px; }
+  @media(max-width:1100px){ .g3{grid-template-columns:1fr 1fr;} .g21,.g12{grid-template-columns:1fr;} }
+  @media(max-width:700px){ .g2,.g3,.g21,.g12{grid-template-columns:1fr;} }
+  .mb16 { margin-bottom:16px; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 22px 24px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 18px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .card-title span.hi { color: var(--text); }
+  .chart-h260 { position:relative; height:260px; }
+  .chart-h220 { position:relative; height:220px; }
+  .chart-h200 { position:relative; height:200px; }
+  .chart-h180 { position:relative; height:180px; }
+  .chart-h300 { position:relative; height:300px; }
+
+  /* ── TAB PANELS ── */
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; animation: fadeUp 0.35s ease both; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── TABLE ── */
+  .dt { width:100%; border-collapse:collapse; font-size:12px; }
+  .dt th {
+    font-family:'Space Mono',monospace; font-size:9.5px; letter-spacing:1px;
+    text-transform:uppercase; color:var(--muted);
+    padding:8px 10px; text-align:left; border-bottom:1px solid var(--border);
+  }
+  .dt td { padding:7px 10px; border-bottom:1px solid rgba(26,45,74,0.5); color:var(--text); }
+  .dt tr:last-child td { border-bottom:none; }
+  .dt tr:hover td { background:rgba(255,255,255,0.02); }
+  .dt .num { font-family:'Space Mono',monospace; text-align:right; color:var(--white); font-weight:700; }
+  .dt .bar-wrap { display:flex; align-items:center; gap:8px; }
+  .dt .mini-bar { height:5px; border-radius:2px; flex-shrink:0; transition:width .6s; }
+  .dt .rank { font-family:'Space Mono',monospace; font-size:10px; color:var(--muted); }
+
+  /* ── HEAT STRIP ── */
+  .heat-grid {
+    display:grid;
+    grid-template-columns: repeat(24, 1fr);
+    gap: 3px;
+    margin-top: 12px;
+  }
+  .heat-cell {
+    height: 32px;
+    border-radius: 3px;
+    position: relative;
+    cursor:default;
+    transition: opacity .2s;
+  }
+  .heat-cell:hover { opacity: 0.8; }
+  .heat-label-row {
+    display:grid;
+    grid-template-columns: repeat(24, 1fr);
+    gap: 3px;
+    margin-top: 5px;
+  }
+  .heat-lbl {
+    font-family:'Space Mono',monospace;
+    font-size: 8px;
+    color: var(--muted);
+    text-align:center;
+  }
+
+  /* ── PCT BAR ── */
+  .pct-row { margin-bottom:10px; }
+  .pct-top { display:flex; justify-content:space-between; margin-bottom:4px; font-size:12px; }
+  .pct-top .label { color:var(--text); }
+  .pct-top .val { font-family:'Space Mono',monospace; color:var(--white); font-weight:700; }
+  .pct-track { height:5px; background:rgba(26,45,74,0.8); border-radius:3px; overflow:hidden; }
+  .pct-fill { height:100%; border-radius:3px; transition:width .8s ease; }
+
+  /* ── DONUT LEGEND ── */
+  .donut-legend { margin-top:14px; display:flex; flex-direction:column; gap:7px; }
+  .dl-item { display:flex; align-items:center; gap:8px; font-size:12px; }
+  .dl-dot { width:10px;height:10px;border-radius:2px;flex-shrink:0; }
+  .dl-label { flex:1; color:var(--text); }
+  .dl-val { font-family:'Space Mono',monospace; color:var(--white); font-weight:700; font-size:11px; }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-family:'Syne',sans-serif;
+    font-size:13px; font-weight:700;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:16px;
+    padding-bottom:8px;
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:10px;
+  }
+  .section-title::before {
+    content:'';
+    display:inline-block;
+    width:3px; height:16px;
+    border-radius:2px;
+  }
+  .section-title.atl::before { background: var(--atl); }
+  .section-title.bar::before { background: var(--bar); }
+
+  /* ── INSIGHT CARDS ── */
+  .insight-strip {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap:10px;
+    margin-bottom:22px;
+  }
+  .insight {
+    background: var(--card);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:16px 18px;
+    display:flex; gap:12px; align-items:flex-start;
+  }
+  .insight-icon { font-size:22px; flex-shrink:0; margin-top:2px; }
+  .insight-body h4 { font-family:'Syne',sans-serif; font-size:12px; font-weight:700; color:var(--white); margin-bottom:4px; }
+  .insight-body p { font-size:11.5px; color:var(--muted); line-height:1.5; }
+
+  /* ── FOOTER ── */
+  .footer {
+    border-top:1px solid var(--border);
+    padding:18px 32px;
+    max-width:1500px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:10px;
+    position:relative; z-index:1;
+  }
+  .footer-l { font-family:'Space Mono',monospace; font-size:9.5px; color:var(--muted); letter-spacing:0.8px; text-transform:uppercase; }
+  .footer-r { font-size:11px; color:var(--muted); }
+  .footer-r a { color:var(--atl); text-decoration:none; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header z1">
+  <div class="header-inner">
+    <div>
+      <div class="source-tag"><span class="pulse"></span> CNSC · Art. 27 Num. 1 · SIEDCO 2025</div>
+      <h1><em>Riñas</em> · <strong>Atlántico</strong><br>& Barranquilla</h1>
+      <div class="header-sub">Comportamientos contrarios a la convivencia: reñir, incitar o incurrir en confrontaciones violentas. Enero – Diciembre 2025 · Policía Nacional de Colombia</div>
+    </div>
+    <div class="header-right">
+      <div class="big-total" id="grand-total">9,997</div>
+      <div class="big-label">Riñas · Atlántico 2025</div>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tab-bar z1">
+  <div class="tab-bar-inner">
+    <button class="tab-btn active" data-tab="atlantico">🟢 Departamento de Atlántico</button>
+    <button class="tab-btn" data-tab="barranquilla">🟠 Barranquilla</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ========= ATLÁNTICO PANEL ========= -->
+  <div class="tab-panel active" id="panel-atlantico">
+
+    <!-- KPIs -->
+    <div class="kpi-strip">
+      <div class="kpi a">
+        <div class="kpi-label">Total riñas 2025</div>
+        <div class="kpi-val">9,997</div>
+        <div class="kpi-sub">Departamento de Atlántico</div>
+      </div>
+      <div class="kpi b">
+        <div class="kpi-label">Municipio · Mayor Incidencia</div>
+        <div class="kpi-val">BQL</div>
+        <div class="kpi-sub">5,794 casos · 57.9% del depto.</div>
+      </div>
+      <div class="kpi c">
+        <div class="kpi-label">Mes pico</div>
+        <div class="kpi-val">Feb</div>
+        <div class="kpi-sub">1,073 riñas · Febrero 2025</div>
+      </div>
+      <div class="kpi d">
+        <div class="kpi-label">Trimestre + Alto</div>
+        <div class="kpi-val">Q1</div>
+        <div class="kpi-sub">3,063 riñas · Ene–Mar</div>
+      </div>
+    </div>
+
+    <!-- Row 1: Line + Municipalities -->
+    <div class="g21 mb16">
+      <div class="card">
+        <div class="card-title"><span class="hi">Evolución Mensual · Atlántico 2025</span></div>
+        <div class="chart-h260"><canvas id="atl-line"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="hi">Por Trimestre</span></div>
+        <div class="chart-h260"><canvas id="atl-trim"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Row 2: Municipios table + % share -->
+    <div class="g12 mb16">
+      <div class="card">
+        <div class="card-title"><span class="hi">Distribución Departamental</span></div>
+        <div class="chart-h300"><canvas id="atl-doughnut"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="hi">Municipios · Ranking de Riñas</span></div>
+        <div style="overflow-x:auto;">
+          <table class="dt" id="atl-mun-table"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Insights Atlántico -->
+    <div class="insight-strip">
+      <div class="insight">
+        <div class="insight-icon">📍</div>
+        <div class="insight-body">
+          <h4>Alta concentración urbana</h4>
+          <p>Barranquilla y Soledad concentran el <strong>75.4%</strong> de todas las riñas del departamento.</p>
+        </div>
+      </div>
+      <div class="insight">
+        <div class="insight-icon">📅</div>
+        <div class="insight-body">
+          <h4>Primer trimestre crítico</h4>
+          <p>Q1 registró 3,063 riñas, un 43% más que el Q4. El inicio de año es el período de mayor conflictividad.</p>
+        </div>
+      </div>
+      <div class="insight">
+        <div class="insight-icon">📉</div>
+        <div class="insight-body">
+          <h4>Tendencia decreciente</h4>
+          <p>Caída progresiva de Q1 a Q4: de 3,063 a 2,139 riñas, indicando reducción del 30% hacia fin de año.</p>
+        </div>
+      </div>
+      <div class="insight">
+        <div class="insight-icon">🏙️</div>
+        <div class="insight-body">
+          <h4>Municipios secundarios</h4>
+          <p>Galapa, Puerto Colombia y Malambo suman 1,340 casos, requiriendo estrategias de intervención específicas.</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /panel-atlantico -->
+
+  <!-- ========= BARRANQUILLA PANEL ========= -->
+  <div class="tab-panel" id="panel-barranquilla">
+
+    <!-- KPIs -->
+    <div class="kpi-strip">
+      <div class="kpi a">
+        <div class="kpi-label">Total riñas · Barranquilla</div>
+        <div class="kpi-val">5,794</div>
+        <div class="kpi-sub">57.9% del total departamental</div>
+      </div>
+      <div class="kpi b">
+        <div class="kpi-label">Localidad + Afectada</div>
+        <div class="kpi-val">L-5</div>
+        <div class="kpi-sub">Sur Oriente · 1,729 casos · 29.8%</div>
+      </div>
+      <div class="kpi c">
+        <div class="kpi-label">Día más Crítico</div>
+        <div class="kpi-val">DOM</div>
+        <div class="kpi-sub">1,036 riñas · 17.9% del total</div>
+      </div>
+      <div class="kpi d">
+        <div class="kpi-label">Grupo Etario · Pico</div>
+        <div class="kpi-val">30–59</div>
+        <div class="kpi-sub">3,312 riñas · Adultos</div>
+      </div>
+    </div>
+
+    <!-- Row 1: Line + weekday -->
+    <div class="g2 mb16">
+      <div class="card">
+        <div class="card-title"><span class="hi">Evolución Mensual · Barranquilla 2025</span></div>
+        <div class="chart-h260"><canvas id="bar-line"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="hi">Riñas por Día de la Semana</span></div>
+        <div class="chart-h260"><canvas id="bar-dia"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Row 2: Heatmap hora -->
+    <div class="card mb16">
+      <div class="card-title"><span class="hi">Mapa de Calor · Riñas por Hora del Día</span></div>
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Total de riñas registradas por hora — mayor intensidad = más eventos</div>
+      <div class="heat-grid" id="heat-grid"></div>
+      <div class="heat-label-row" id="heat-labels"></div>
+    </div>
+
+    <!-- Row 3: Localidades + Tipo Lugar -->
+    <div class="g12 mb16">
+      <div class="card">
+        <div class="card-title"><span class="hi">Tipo de Lugar</span></div>
+        <div class="chart-h200"><canvas id="bar-lugar"></canvas></div>
+        <div style="margin-top:14px;">
+          <div class="pct-row">
+            <div class="pct-top"><span class="label">Sitios Públicos</span><span class="val">5,451 (94.1%)</span></div>
+            <div class="pct-track"><div class="pct-fill" style="width:94.1%;background:var(--bar)"></div></div>
+          </div>
+          <div class="pct-row">
+            <div class="pct-top"><span class="label">Domicilio</span><span class="val">342 (5.9%)</span></div>
+            <div class="pct-track"><div class="pct-fill" style="width:5.9%;background:var(--blue)"></div></div>
+          </div>
+          <div class="pct-row">
+            <div class="pct-top"><span class="label">Transporte</span><span class="val">1 (0.0%)</span></div>
+            <div class="pct-track"><div class="pct-fill" style="width:0.5%;background:var(--warn)"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="hi">Localidades / Comunas · Ranking</span></div>
+        <div style="overflow-x:auto;">
+          <table class="dt" id="bar-loc-table"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 4: Edad + Pob Vulnerable -->
+    <div class="g2 mb16">
+      <div class="card">
+        <div class="card-title"><span class="hi">Rango de Edad · Personas Involucradas</span></div>
+        <div class="chart-h220"><canvas id="bar-edad"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="hi">Distribución por Trimestre</span></div>
+        <div class="chart-h220"><canvas id="bar-trim"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Insights Barranquilla -->
+    <div class="insight-strip">
+      <div class="insight">
+        <div class="insight-icon">🕐</div>
+        <div class="insight-body">
+          <h4>Horario de mayor riesgo</h4>
+          <p>Las horas 16h (427), 9h (369) y 15h (363) concentran los mayores picos. Atención especial tarde-noche.</p>
+        </div>
+      </div>
+      <div class="insight">
+        <div class="insight-icon">📍</div>
+        <div class="insight-body">
+          <h4>Sur Oriente lidera con 29.8%</h4>
+          <p>L-5 Sur Oriente y L-3 Sur Occidente suman 58.1% del total. Intervención prioritaria urgente en estas zonas.</p>
+        </div>
+      </div>
+      <div class="insight">
+        <div class="insight-icon">👥</div>
+        <div class="insight-body">
+          <h4>Adultos de 30 a 59 años</h4>
+          <p>Representan el 57.2% de los involucrados. Jóvenes 19-29 años suman 35.4%. Programa de intervención focalizado.</p>
+        </div>
+      </div>
+      <div class="insight">
+        <div class="insight-icon">☀️</div>
+        <div class="insight-body">
+          <h4>El domingo es el día crítico</h4>
+          <p>1,036 riñas los domingos (17.9%), el mayor de todos los días. Le sigue el lunes con 810 casos.</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /panel-barranquilla -->
+
+</div><!-- /main -->
+
+<!-- FOOTER -->
+<div class="footer z1">
+  <div class="footer-l">CONVIVE 360 · Riñas · Atlántico y Barranquilla · 2025 · Art. 27 Num. 1 CNSC</div>
+  <div class="footer-r">Fuente: SIEDCO · Policía Nacional · <a href="https://sites.google.com/view/convive-360" target="_blank">sites.google.com/view/convive-360</a></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════
+const ATL_MES = [943,1073,1047,723,759,892,782,930,709,740,736,663];
+const BAR_MES = [690,706,639,426,379,446,397,510,397,406,408,390];
+const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+const ATL_TRIM = { Q1:3063, Q2:2374, Q3:2421, Q4:2139 };
+const BAR_TRIM = { Q1:2035, Q2:1251, Q3:1304, Q4:1204 };
+
+const ATL_MUNICIPIOS = [
+  ['BARRANQUILLA',       5794],
+  ['SOLEDAD',            1749],
+  ['GALAPA',              546],
+  ['PUERTO COLOMBIA',     412],
+  ['MALAMBO',             382],
+  ['BARANOA',             196],
+  ['PIOJÓ',                91],
+  ['PALMAR DE VARELA',     99],
+  ['SABANALARGA',          84],
+  ['JUAN DE ACOSTA',       81],
+];
+
+const BAR_LOCALIDADES = [
+  ['L-5 Sur Oriente',              1729],
+  ['L-3 Sur Occidente',            1582],
+  ['L-2 Norte–Centro Histórico',   1383],
+  ['L-4 Metropolitana',             760],
+  ['L-1 Río Mar',                   291],
+  ['No Aplica / Sin Dato',           48],
+];
+
+const BAR_DIAS_RAW = {
+  'Domingo':1036, 'Lunes':810, 'Sábado':792,
+  'Jueves':794,'Miércoles':795,'Viernes':785,'Martes':782
+};
+const BAR_DIAS_ORDER = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const BAR_DIAS_VALS  = [810,782,795,794,785,792,1036];
+
+const BAR_HORA = [189,156,122,127,66,76,57,176,315,369,364,358,229,152,322,363,427,337,356,280,225,150,286,292];
+
+const BAR_EDAD = [
+  ['Adultos 30–59 años', 3312],
+  ['Jóvenes 19–29 años', 2054],
+  ['Adultos mayores 60+',  310],
+  ['Adolescentes 14–18',   118]
+];
+
+// ══════════════════════════════════════════════
+//  COLORS
+// ══════════════════════════════════════════════
+const C = {
+  atl: '#00c9a7', bar: '#ff6b2b', warn:'#f59e0b', blue:'#3b82f6',
+  pink:'#ec4899', purple:'#8b5cf6', green:'#10b981',
+  atl2:'#00a38a', bar2:'#cc4c00'
+};
+
+const tooltipDefaults = {
+  backgroundColor:'#0b1120',
+  borderColor:'#1a2d4a',
+  borderWidth:1,
+  titleColor:'#b8cce4',
+  bodyColor:'#b8cce4',
+  padding:10
+};
+
+const axisStyle = {
+  x: { grid:{color:'rgba(26,45,74,0.6)'}, ticks:{color:'#5a7498',font:{family:'Space Mono',size:9}} },
+  y: { grid:{color:'rgba(26,45,74,0.6)'}, ticks:{color:'#5a7498',font:{family:'Space Mono',size:9}, callback:v=>v.toLocaleString('es-CO')} }
+};
+
+function lineDataset(label, data, color) {
+  return {
+    label, data,
+    borderColor:color, backgroundColor:color+'20',
+    borderWidth:2.5, pointRadius:3.5, pointHoverRadius:7,
+    pointBackgroundColor:color, tension:0.38, fill:true
+  };
+}
+
+const charts = {};
+function reg(id, c){ if(charts[id]) charts[id].destroy(); charts[id]=c; }
+
+// ══════════════════════════════════════════════
+//  ATLÁNTICO CHARTS
+// ══════════════════════════════════════════════
+function buildAtlLine() {
+  reg('atl-line', new Chart(document.getElementById('atl-line'), {
+    type:'line',
+    data:{ labels:MESES, datasets:[lineDataset('Riñas Atlántico', ATL_MES, C.atl)] },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{...tooltipDefaults, callbacks:{label:ctx=>' '+ctx.parsed.y.toLocaleString('es-CO')}} },
+      scales: axisStyle
+    }
+  }));
+}
+
+function buildAtlTrim() {
+  reg('atl-trim', new Chart(document.getElementById('atl-trim'), {
+    type:'bar',
+    data:{
+      labels:['Q1 · Ene–Mar','Q2 · Abr–Jun','Q3 · Jul–Sep','Q4 · Oct–Dic'],
+      datasets:[{
+        data:Object.values(ATL_TRIM),
+        backgroundColor:[C.atl+'dd',C.atl+'99',C.atl+'aa',C.atl+'77'],
+        borderColor:C.atl, borderWidth:1.5, borderRadius:5
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{...tooltipDefaults, callbacks:{label:ctx=>' '+ctx.parsed.y.toLocaleString('es-CO')}} },
+      scales: axisStyle
+    }
+  }));
+}
+
+function buildAtlDoughnut() {
+  const labels = ATL_MUNICIPIOS.map(m=>m[0]);
+  const vals   = ATL_MUNICIPIOS.map(m=>m[1]);
+  const colors = ['#ff6b2b','#00c9a7','#3b82f6','#f59e0b','#ec4899','#8b5cf6','#10b981','#f97316','#6366f1','#14b8a6'];
+  reg('atl-doughnut', new Chart(document.getElementById('atl-doughnut'), {
+    type:'doughnut',
+    data:{
+      labels,
+      datasets:[{ data:vals, backgroundColor:colors.map(c=>c+'cc'), borderColor:colors, borderWidth:2, hoverOffset:8 }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      cutout:'58%',
+      plugins:{
+        legend:{ position:'bottom', labels:{color:'#5a7498',font:{family:'Inter',size:11},boxWidth:11,padding:12} },
+        tooltip:{...tooltipDefaults}
+      }
+    }
+  }));
+}
+
+function buildAtlTable() {
+  const max = ATL_MUNICIPIOS[0][1];
+  const total = ATL_MUNICIPIOS.reduce((s,r)=>s+r[1],0);
+  let html = `<thead><tr>
+    <th>#</th><th>Municipio</th><th>Riñas</th><th style="text-align:right">%</th><th style="min-width:80px">Proporción</th>
+  </tr></thead><tbody>`;
+  const colors=['#ff6b2b','#00c9a7','#3b82f6','#f59e0b','#ec4899','#8b5cf6','#10b981','#f97316','#6366f1','#14b8a6'];
+  ATL_MUNICIPIOS.forEach(([mun, cnt], i) => {
+    const pct = ((cnt/total)*100).toFixed(1);
+    const bw = Math.round((cnt/max)*100);
+    html += `<tr>
+      <td class="rank">${String(i+1).padStart(2,'0')}</td>
+      <td style="color:${colors[i]};font-weight:600">${mun}</td>
+      <td class="num">${cnt.toLocaleString('es-CO')}</td>
+      <td class="num" style="color:var(--muted)">${pct}%</td>
+      <td><div class="bar-wrap"><div class="mini-bar" style="width:${bw}%;background:${colors[i]}"></div></div></td>
+    </tr>`;
+  });
+  html += `<tr style="border-top:1px solid var(--border2)">
+    <td></td><td style="font-weight:700;color:var(--white)">TOTAL ATLÁNTICO</td>
+    <td class="num" style="color:var(--atl)">${total.toLocaleString('es-CO')}</td>
+    <td></td><td></td>
+  </tr></tbody>`;
+  document.getElementById('atl-mun-table').innerHTML = html;
+}
+
+// ══════════════════════════════════════════════
+//  BARRANQUILLA CHARTS
+// ══════════════════════════════════════════════
+function buildBarLine() {
+  reg('bar-line', new Chart(document.getElementById('bar-line'), {
+    type:'line',
+    data:{ labels:MESES, datasets:[lineDataset('Riñas Barranquilla', BAR_MES, C.bar)] },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{...tooltipDefaults, callbacks:{label:ctx=>' '+ctx.parsed.y.toLocaleString('es-CO')}} },
+      scales: axisStyle
+    }
+  }));
+}
+
+function buildBarDia() {
+  const colors = BAR_DIAS_VALS.map((v,i) => i===6 ? C.bar+'ee' : C.bar+'77');
+  reg('bar-dia', new Chart(document.getElementById('bar-dia'), {
+    type:'bar',
+    data:{
+      labels: BAR_DIAS_ORDER,
+      datasets:[{
+        data: BAR_DIAS_VALS,
+        backgroundColor: colors,
+        borderColor: C.bar, borderWidth:1.5, borderRadius:4
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{...tooltipDefaults, callbacks:{label:ctx=>' '+ctx.parsed.y.toLocaleString('es-CO')}} },
+      scales: axisStyle
+    }
+  }));
+}
+
+function buildHeatmap() {
+  const max = Math.max(...BAR_HORA);
+  const grid = document.getElementById('heat-grid');
+  const labels = document.getElementById('heat-labels');
+  grid.innerHTML = ''; labels.innerHTML = '';
+  BAR_HORA.forEach((val, h) => {
+    const intensity = val / max;
+    // Color: low = dark blue, high = orange
+    const r = Math.round(255 * intensity * 0.8 + 59 * (1-intensity));
+    const g = Math.round(107 * intensity + 130 * (1-intensity));
+    const b = Math.round(43 * intensity + 246 * (1-intensity));
+    const cell = document.createElement('div');
+    cell.className = 'heat-cell';
+    cell.style.background = `rgb(${r},${g},${b})`;
+    cell.style.opacity = 0.3 + intensity * 0.7;
+    cell.title = `${String(h).padStart(2,'0')}:00 — ${val} riñas`;
+    grid.appendChild(cell);
+    const lbl = document.createElement('div');
+    lbl.className = 'heat-lbl';
+    lbl.textContent = h % 3 === 0 ? String(h).padStart(2,'0') : '';
+    labels.appendChild(lbl);
+  });
+}
+
+function buildBarLugar() {
+  reg('bar-lugar', new Chart(document.getElementById('bar-lugar'), {
+    type:'doughnut',
+    data:{
+      labels:['Sitios Públicos','Domicilio','Transporte'],
+      datasets:[{
+        data:[5451,342,1],
+        backgroundColor:[C.bar+'cc',C.blue+'cc',C.warn+'cc'],
+        borderColor:[C.bar,C.blue,C.warn],
+        borderWidth:2, hoverOffset:8
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      cutout:'62%',
+      plugins:{
+        legend:{ position:'bottom', labels:{color:'#5a7498',font:{family:'Inter',size:11},boxWidth:10,padding:10} },
+        tooltip:{...tooltipDefaults}
+      }
+    }
+  }));
+}
+
+function buildBarLocTable() {
+  const total = BAR_LOCALIDADES.reduce((s,r)=>s+r[1],0);
+  const max = BAR_LOCALIDADES[0][1];
+  const colors = [C.bar, '#f59e0b', '#3b82f6', '#10b981', '#8b5cf6', '#5a7498'];
+  let html = `<thead><tr><th>#</th><th>Localidad/Comuna</th><th>Riñas</th><th style="text-align:right">%</th><th style="min-width:80px">Barra</th></tr></thead><tbody>`;
+  BAR_LOCALIDADES.forEach(([loc, cnt], i) => {
+    const pct = ((cnt/total)*100).toFixed(1);
+    const bw = Math.round((cnt/max)*100);
+    html += `<tr>
+      <td class="rank">${String(i+1).padStart(2,'0')}</td>
+      <td style="color:${colors[i]};font-weight:600;font-size:12px">${loc}</td>
+      <td class="num">${cnt.toLocaleString('es-CO')}</td>
+      <td class="num" style="color:var(--muted)">${pct}%</td>
+      <td><div class="bar-wrap"><div class="mini-bar" style="width:${bw}%;background:${colors[i]}"></div></div></td>
+    </tr>`;
+  });
+  html += `<tr style="border-top:1px solid var(--border2)">
+    <td></td><td style="font-weight:700;color:var(--white)">TOTAL BARRANQUILLA</td>
+    <td class="num" style="color:var(--bar)">${total.toLocaleString('es-CO')}</td>
+    <td></td><td></td>
+  </tr></tbody>`;
+  document.getElementById('bar-loc-table').innerHTML = html;
+}
+
+function buildBarEdad() {
+  const labels = BAR_EDAD.map(r=>r[0]);
+  const vals   = BAR_EDAD.map(r=>r[1]);
+  const colors = [C.bar+'dd',C.warn+'cc',C.blue+'cc',C.green+'cc'];
+  reg('bar-edad', new Chart(document.getElementById('bar-edad'), {
+    type:'bar',
+    data:{
+      labels,
+      datasets:[{ data:vals, backgroundColor:colors, borderColor:[C.bar,C.warn,C.blue,C.green], borderWidth:1.5, borderRadius:5 }]
+    },
+    options:{
+      indexAxis:'y',
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{...tooltipDefaults, callbacks:{label:ctx=>' '+ctx.parsed.x.toLocaleString('es-CO')}} },
+      scales:{
+        x:{ grid:{color:'rgba(26,45,74,0.6)'}, ticks:{color:'#5a7498',font:{family:'Space Mono',size:9}} },
+        y:{ grid:{display:false}, ticks:{color:'#b8cce4',font:{family:'Inter',size:12}} }
+      }
+    }
+  }));
+}
+
+function buildBarTrim() {
+  reg('bar-trim', new Chart(document.getElementById('bar-trim'), {
+    type:'bar',
+    data:{
+      labels:['Q1 · Ene–Mar','Q2 · Abr–Jun','Q3 · Jul–Sep','Q4 · Oct–Dic'],
+      datasets:[{
+        data:Object.values(BAR_TRIM),
+        backgroundColor:[C.bar+'dd',C.bar+'99',C.bar+'aa',C.bar+'66'],
+        borderColor:C.bar, borderWidth:1.5, borderRadius:5
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{...tooltipDefaults, callbacks:{label:ctx=>' '+ctx.parsed.y.toLocaleString('es-CO')}} },
+      scales: axisStyle
+    }
+  }));
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+let builtAtl = false, builtBar = false;
+
+function activateAtl() {
+  if (!builtAtl) {
+    buildAtlLine();
+    buildAtlTrim();
+    buildAtlDoughnut();
+    buildAtlTable();
+    builtAtl = true;
+  }
+}
+
+function activateBar() {
+  if (!builtBar) {
+    buildBarLine();
+    buildBarDia();
+    buildHeatmap();
+    buildBarLugar();
+    buildBarLocTable();
+    buildBarEdad();
+    buildBarTrim();
+    builtBar = true;
+  }
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b===btn));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+btn.dataset.tab));
+    if (btn.dataset.tab === 'atlantico') activateAtl();
+    if (btn.dataset.tab === 'barranquilla') activateBar();
+  });
+});
+
+// Auto-build first panel
+activateAtl();
+</script>
+</body>
+</html>
